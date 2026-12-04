@@ -67,6 +67,11 @@
             msg: "quero fazer um cuidado preventivo dos pés",
         },
     };
+    // área do pé, legenda e página de cada caso
+    const ZONA = { encravada: "unha", micose: "unha", onicofose: "unha", calos: "sola", fissuras: "calcanhar", prevencao: "todo" };
+    const LEGENDA = { encravada: "Canto da unha", micose: "Unhas", onicofose: "Sulco da unha", calos: "Planta do pé", fissuras: "Calcanhar", prevencao: "O pé inteiro" };
+    const PAGINA = { encravada: "unha-encravada", micose: "micose-de-unha", onicofose: "onicofose", calos: "calos-e-calosidades", fissuras: "rachaduras-no-calcanhar", prevencao: "cuidados-preventivos" };
+    const pe = document.querySelector(".triagem .pe");
     const resposta = document.querySelector(".triagem__resposta");
     const opcoes = [...document.querySelectorAll(".triagem__opcoes button")];
     let digitando = 0;
@@ -74,6 +79,10 @@
     function mostrar(botao) {
         const caso = CASOS[botao.dataset.caso];
         opcoes.forEach((b) => b.setAttribute("aria-checked", String(b === botao)));
+        if (pe) {
+            pe.dataset.zona = ZONA[botao.dataset.caso];
+            pe.querySelector(".pe__legenda span").textContent = LEGENDA[botao.dataset.caso];
+        }
         const mensagem = `Olá, Daiane! Vi seu site e gostaria de agendar uma avaliação: ${caso.msg}.`;
         const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
         resposta.innerHTML = `
@@ -82,6 +91,7 @@
                 <p>${caso.texto}</p>
                 <div class="balao" aria-label="Mensagem que será enviada"><span class="balao__txt"></span><span class="balao__cursor" aria-hidden="true"></span><small>${hora}</small></div>
                 <a class="botao botao--prata" href="${linkZap(mensagem)}" target="_blank" rel="noopener">Enviar para a Daiane no WhatsApp</a>
+                <a class="resposta__mais" href="${PAGINA[botao.dataset.caso]}/">Saiba mais sobre ${caso.titulo.toLowerCase().replace(/ \(.*\)/, "")} →</a>
             </div>`;
         const alvo = resposta.querySelector(".balao__txt");
         const cursor = resposta.querySelector(".balao__cursor");
@@ -115,6 +125,30 @@
             mostrar(prox);
         });
     });
+
+    // pontos do pé: tocar escolhe o caso daquela área
+    document.querySelectorAll(".triagem .pe__alvo").forEach((alvo) => {
+        const escolher = () => {
+            const b = opcoes.find((o) => o.dataset.caso === alvo.dataset.caso);
+            if (b) mostrar(b);
+        };
+        alvo.addEventListener("click", escolher);
+        alvo.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                escolher();
+            }
+        });
+    });
+
+    // o traço do pé se desenha quando aparece
+    const ioPe = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) {
+            e.target.classList.add("desenhado");
+            ioPe.unobserve(e.target);
+        }
+    }), { threshold: 0.3 });
+    document.querySelectorAll(".pe").forEach((el) => ioPe.observe(el));
 
     // mapa: só carrega quando chega perto (não pesa a primeira tela)
     const mapa = document.querySelector("[data-mapa]");

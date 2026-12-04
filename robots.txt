@@ -1,2 +1,4 @@
 User-agent: *
 Disallow: /
+
+Sitemap: https://gabrielmilano.github.io/daiane-cardozo-mockup/sitemap.xml
